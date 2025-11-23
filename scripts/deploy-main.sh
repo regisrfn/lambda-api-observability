@@ -61,9 +61,18 @@ cp -r lambda/* terraform/build/lambda_package/
 
 # Install dependencies
 echo "Instalando dependências..."
-cd terraform/build/lambda_package
-pip install -r requirements.txt -t . --quiet
-cd ../../..
+
+# Use pip from .venv if it exists
+if [ -f ".venv/bin/pip" ]; then
+    echo "Usando pip do .venv"
+    .venv/bin/pip install -r lambda/requirements.txt -t terraform/build/lambda_package/ --quiet
+elif [ -f "venv/bin/pip" ]; then
+    echo "Usando pip do venv"
+    venv/bin/pip install -r lambda/requirements.txt -t terraform/build/lambda_package/ --quiet
+else
+    echo "⚠️  Aviso: .venv não encontrado, usando pip padrão"
+    pip install -r lambda/requirements.txt -t terraform/build/lambda_package/ --quiet
+fi
 
 # Remove unnecessary files
 echo "Removendo arquivos desnecessários..."

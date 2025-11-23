@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 # Get configuration from environment
 OBSERVABILITY_API_URL = os.getenv(
     'OBSERVABILITY_API_URL', 
-    'https://szcszohdub.execute-api.sa-east-1.amazonaws.com/dev'
+    'https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev'
 )
 
 # Test application that sends logs (can be overridden)

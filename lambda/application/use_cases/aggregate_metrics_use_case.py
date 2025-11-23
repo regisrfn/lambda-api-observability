@@ -91,10 +91,10 @@ class AggregateMetricsUseCase:
         # Try to get pre-aggregated metrics first
         metrics = self.metrics_repository.query_metrics(
             service_name=request.service_name,
+            metric_type=request.metric_type.value,
             start_time=request.start_time,
             end_time=request.end_time,
-            period=request.period.value,
-            endpoint=request.endpoint
+            period=request.period.value
         )
         
         # If no pre-aggregated metrics, compute from logs

@@ -10,12 +10,12 @@ import time
 @pytest.fixture(scope="module")
 def api_endpoint():
     """Get API endpoint from environment or file."""
-    endpoint = os.getenv("API_ENDPOINT")
+    endpoint = os.getenv("OBSERVABILITY_API_URL") or os.getenv("API_ENDPOINT")
     
     if not endpoint:
-        # Try to read from terraform output file
+        # Try to read from API_URL.txt in project root
         try:
-            with open("../../terraform/API_URL.txt", "r") as f:
+            with open("../../API_URL.txt", "r") as f:
                 for line in f:
                     if line.startswith("API_ENDPOINT="):
                         endpoint = line.split("=")[1].strip()

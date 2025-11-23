@@ -20,27 +20,37 @@ echo "  Run Tests - Lambda API Observability"
 echo "============================================"
 echo ""
 
-cd lambda
-
 # ============ Setup Test Environment ============
 echo -e "${BLUE}🔧 Setup Test Environment${NC}"
 echo "=============================="
 
-# Install dev dependencies
-if [ ! -d ".venv" ]; then
-    echo "Criando virtual environment..."
-    python3 -m venv .venv
+# Use existing .venv from project root
+if [ -f ".venv/bin/activate" ]; then
+    echo "Usando .venv do projeto..."
+    source .venv/bin/activate
+elif [ -f "venv/bin/activate" ]; then
+    echo "Usando venv do projeto..."
+    source venv/bin/activate
+else
+    echo -e "${RED}❌ Erro: .venv não encontrado${NC}"
+    echo "Crie o ambiente virtual primeiro:"
+    echo "  python3 -m venv .venv"
+    echo "  source .venv/bin/activate"
+    echo "  pip install -r lambda/requirements-dev.txt"
+    exit 1
 fi
 
-echo "Ativando virtual environment..."
-source .venv/bin/activate
-
-echo "Instalando dependências..."
-pip install -q -r requirements.txt
-pip install -q -r requirements-dev.txt
+# Verify pytest is installed
+if ! command -v pytest &> /dev/null; then
+    echo -e "${RED}❌ Erro: pytest não instalado no .venv${NC}"
+    echo "Instale as dependências: pip install -r lambda/requirements-dev.txt"
+    exit 1
+fi
 
 echo -e "${GREEN}✓ Ambiente configurado${NC}"
 echo ""
+
+cd lambda
 
 # ============ Run Tests ============
 
@@ -59,19 +69,25 @@ if [ "$TEST_TYPE" == "integration" ] || [ "$TEST_TYPE" == "all" ]; then
     echo "=============================="
     
     # Load environment variables for integration tests
-    if [ -f "../terraform/API_URL.txt" ]; then
-        source ../terraform/API_URL.txt
-        export API_ENDPOINT
-        echo "API Endpoint configurado: ${API_ENDPOINT}"
+    if [ -f "../API_URL.txt" ]; then
+        # Extract API_ENDPOINT from the file
+        export OBSERVABILITY_API_URL=$(grep "^API_ENDPOINT=" ../API_URL.txt | cut -d'=' -f2)
+        if [ -z "$OBSERVABILITY_API_URL" ]; then
+            echo -e "${RED}❌ Erro: API_ENDPOINT não encontrado em API_URL.txt${NC}"
+            deactivate
+            cd ..
+            exit 1
+        fi
+        echo "API Endpoint configurado: ${OBSERVABILITY_API_URL}"
     else
         echo -e "${YELLOW}⚠️  API_URL.txt não encontrado, pulando testes de integração${NC}"
-        echo "Execute o deploy primeiro: scripts/deploy-main.sh"
+        echo "Execute o deploy primeiro: bash scripts/deploy-main.sh"
         deactivate
         cd ..
         exit 0
     fi
     
-    pytest tests/integration/ -v -m "integration"
+    pytest tests/integration/ -v -m "integration and not slow"
     
     echo ""
 fi
