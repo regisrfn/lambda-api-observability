@@ -1,0 +1,11 @@
+API_ENDPOINT=https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev
+LAMBDA_NAME=observability-dev-api
+
+Endpoints disponíveis:
+  GET  https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/health
+  POST https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/logs
+  GET  https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/logs/query
+  GET  https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/metrics
+  GET  https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/patterns
+  GET  https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/patterns/history
+  GET  https://4w4dmecaff.execute-api.sa-east-1.amazonaws.com/dev/services
