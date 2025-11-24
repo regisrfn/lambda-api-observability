@@ -38,7 +38,6 @@ class LogEntry:
     duration_ms: float = 0.0
     endpoint: str = "unknown"
     span_name: Optional[str] = None
-    span_event: Optional[str] = None  # start or end
     error_type: Optional[str] = None
     metadata: Optional[Dict[str, Any]] = None
     
@@ -54,7 +53,6 @@ class LogEntry:
             'status': self.status.value if isinstance(self.status, LogStatus) else self.status,
             'endpoint': self.endpoint,
             'span_name': self.span_name,
-            'span_event': self.span_event,
             'error_type': self.error_type,
             'metadata': self.metadata or {}
         }
@@ -72,7 +70,6 @@ class LogEntry:
             status=LogStatus(data['status']),
             endpoint=data.get('endpoint', 'unknown'),
             span_name=data.get('span_name'),
-            span_event=data.get('span_event'),
             error_type=data.get('error_type'),
             metadata=data.get('metadata', {})
         )
